@@ -1,76 +1,379 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Promo MyRepublic Purwakarta 2026</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-50 text-gray-800 font-sans">
+```react
+import React, { useState } from 'react';
+import { 
+  Save, Undo2, XCircle, Search, Check, X, Info
+} from 'lucide-react';
 
-    <!-- Header Section -->
-    <header class="bg-purple-700 text-white p-6 text-center shadow-lg">
-        <h1 class="text-3xl font-bold">MyRepublic Area Purwakarta</h1>
-        <p class="mt-2 text-lg">Internet Super Cepat, Harga Spesial Promo Juli 2026!</p>
-    </header>
+export default function App() {
+  // Initial state for resetting
+  const initialFormState = {
+    noSistem: 'BG00001002',
+    noCekGiro: 'GB03568/BSS', // Bank Sahabat Sampoerna
+    tglTerbit: '2022-05-25',
+    tglEfektif: '2022-05-27',
+    tipe: 'Giro',
+    inOut: 'In',
+    tglClear: '',
+    kasClear: '',
+    bankAsal: 'Kas BG',
+    mataUang: 'Rupiah',
+    jumlah: '3.500.000',
+    cabangBank: 'Klampis Jaya',
+    penerbitKode: '01010',
+    penerbitNama: 'Jaya Abadi',
+    alamatPenerbit: 'Jaya Abadi\nJl. Raya Kletek, Sidoarjo\nSidoarjo\nTelp: 0312456789',
+    alamatPenerima: '',
+    isSwitchOver: false,
+    isActive: false,
+  };
 
-    <!-- Main Content -->
-    <main class="max-w-4xl mx-auto p-6 mt-6">
+  const emptyFormState = {
+    ...initialFormState,
+    noSistem: 'AUTO',
+    noCekGiro: '',
+    tglTerbit: new Date().toISOString().split('T')[0],
+    tglEfektif: new Date().toISOString().split('T')[0],
+    jumlah: '',
+    cabangBank: '',
+    penerbitKode: '',
+    penerbitNama: '',
+    alamatPenerbit: '',
+    alamatPenerima: '',
+    isActive: true,
+  };
+
+  const [formData, setFormData] = useState(initialFormState);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalData, setModalData] = useState({ tglClear: '2022-05-27', kasClear: 'Bank Sahabat Sampoerna' });
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const handleInputChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
+  };
+
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(null), 3000);
+  };
+
+  const handleModalOk = () => {
+    setFormData(prev => ({
+      ...prev,
+      tglClear: modalData.tglClear,
+      kasClear: modalData.kasClear,
+    }));
+    setIsModalOpen(false);
+    showToast(`Kliring berhasil disetujui.`);
+  };
+
+  // Custom Bee Icon Component
+  const BeeIcon = ({ size = 16, className = "text-orange-500" }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <polyline points="4 14 12 9 20 14"></polyline>
+      <polyline points="4 19 12 14 20 19"></polyline>
+      <polyline points="4 9 12 4 20 9"></polyline>
+    </svg>
+  );
+
+  return (
+    <div className="h-screen w-screen flex items-center justify-center bg-[#4b6b94] font-sans select-none overflow-hidden text-[11px] text-black p-4">
+      
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="absolute top-4 right-4 z-50 bg-white border border-gray-400 shadow-md px-4 py-2 flex items-center gap-2">
+          <Info className="text-blue-500" size={16} />
+          <span className="text-gray-800 text-xs">{toastMessage}</span>
+        </div>
+      )}
+
+      {/* --- CEK/GIRO WINDOW --- */}
+      <div className="w-[850px] bg-[#f0f0f0] border-[2px] border-gray-400 shadow-[2px_2px_10px_rgba(0,0,0,0.5)] flex flex-col relative">
         
-        <!-- Promo Tematik -->
-        <section class="bg-white rounded-lg shadow-md p-6 mb-8 border-t-4 border-purple-500">
-            <h2 class="text-2xl font-semibold text-purple-700 mb-4">Promo Tematik (Khusus Pelanggan Baru)</h2>
-            <p class="text-sm text-gray-500 mb-6">Periode Pendaftaran: 1 - 15 Juli 2026 | Maksimal Instalasi: 20 Juli 2026</p>
-            
-            <div class="grid md:grid-cols-2 gap-6">
-                <div class="bg-purple-50 p-4 rounded-lg border border-purple-100">
-                    <h3 class="text-xl font-bold text-purple-800 mb-2">Promo 24 Bulan</h3>
-                    <p>Cukup tambah <strong>Rp5.000</strong> di bulan pertama, nikmati harga spesial yang mengikat selama 24 bulan penuh!</p>
-                </div>
-                <div class="bg-purple-50 p-4 rounded-lg border border-purple-100">
-                    <h3 class="text-xl font-bold text-purple-800 mb-2">Promo 36 Bulan</h3>
-                    <p>Cukup tambah <strong>Rp10.000</strong> di bulan pertama, nikmati harga spesial yang mengikat selama 36 bulan penuh!</p>
-                </div>
+        {/* Active Title Bar with Dot Pattern */}
+        <div 
+          className="flex justify-between items-center px-1 border-b border-gray-400 h-6"
+          style={{ 
+            backgroundColor: '#a3c2f2',
+            backgroundImage: 'radial-gradient(#4b6b94 1px, transparent 1px)',
+            backgroundSize: '3px 3px'
+          }}
+        >
+          <div className="flex items-center gap-1 bg-white/90 px-2 h-full rounded-tr-xl">
+            <BeeIcon size={14} className="text-orange-500 drop-shadow" />
+            <span className="font-semibold text-gray-800 pt-0.5">Cek/Giro | Kas Bank</span>
+          </div>
+          <div className="flex bg-[#e4e4e4] border border-gray-400 h-[18px]">
+            <button className="px-1.5 flex items-center border-r border-gray-400 hover:bg-gray-200"><div className="w-2 h-[2px] bg-black"></div></button>
+            <button className="px-1.5 flex items-center justify-center border-r border-gray-400 hover:bg-gray-200"><div className="w-2 h-2 border border-black"></div></button>
+            <button className="px-1.5 flex items-center justify-center hover:bg-red-500 hover:text-white group"><X size={12} className="text-black group-hover:text-white" /></button>
+          </div>
+        </div>
+
+        {/* Cek/Giro Toolbar */}
+        <div className="bg-[#e4e4e4] border-b border-gray-400 p-1 flex justify-between items-center">
+          <div className="flex gap-1">
+            <ToolbarButton icon={<Save size={14} className="text-blue-800" />} label="Save" onClick={() => showToast('Data disimpan')} />
+            <ToolbarButton icon={<Undo2 size={14} className="text-red-600" />} label="Cancel" onClick={() => setFormData(initialFormState)} />
+            <ToolbarButton icon={<XCircle size={14} className="text-red-600" fill="white" />} label="Void" onClick={() => showToast('Di-void')} />
+            {/* Switch Over text only */}
+            <button 
+              onClick={() => setFormData(prev => ({ ...prev, isSwitchOver: !prev.isSwitchOver }))}
+              className={`flex items-center gap-1 px-2 py-1 rounded border border-transparent hover:border-gray-400 hover:bg-gray-300 ${formData.isSwitchOver ? 'bg-gray-300 border-gray-400' : ''}`}
+            >
+              Switch Over
+            </button>
+          </div>
+          <div className="pr-4 font-semibold text-gray-500 text-[10px] tracking-wider">
+            CEK/GIRO
+          </div>
+        </div>
+
+        {/* Cek/Giro Main Content */}
+        <div className="p-4 flex flex-col gap-3">
+          
+          {/* Top Action Buttons */}
+          <div className="flex justify-end items-center gap-4">
+            <button 
+              onClick={() => setFormData(emptyFormState)} 
+              className="px-6 py-1 bg-gradient-to-b from-gray-100 to-gray-300 border border-gray-400 rounded hover:from-gray-200 hover:to-gray-400 shadow-sm"
+            >
+              Kosong
+            </button>
+            {/* Clear button with red border focus */}
+            <div className="border border-red-500 p-[1px]">
+              <button 
+                onClick={() => setIsModalOpen(true)}
+                className="flex items-center gap-1 px-5 py-1 bg-gradient-to-b from-gray-100 to-gray-300 border border-gray-400 rounded hover:from-gray-200 hover:to-gray-400 shadow-sm"
+              >
+                <X size={12} className="text-red-600 font-bold" /> Clear
+              </button>
             </div>
-        </section>
+            <label className="flex items-center gap-1 text-gray-400">
+              <input type="checkbox" checked={formData.isActive} readOnly className="w-3 h-3 grayscale opacity-50" /> Active
+            </label>
+          </div>
 
-        <!-- Speed Upgrade -->
-        <section class="bg-white rounded-lg shadow-md p-6 mb-8">
-            <h2 class="text-2xl font-semibold text-purple-700 mb-4">Gratis Upgrade Kecepatan (Speed Upgrade)</h2>
-            <ul class="list-disc list-inside space-y-2 text-lg">
-                <li><span class="font-bold">Neo 100 Mbps</span> ➔ <strong>200 Mbps</strong> (Gratis selama 6 Bulan)</li>
-                <li><span class="font-bold">Velo 150 Mbps</span> ➔ <strong>300 Mbps</strong> (Gratis selama 6 Bulan)</li>
-                <li><span class="font-bold">Nexus 300 Mbps</span> ➔ <strong>400 Mbps</strong> (Gratis selama 6 Bulan)</li>
-                <li><span class="font-bold">MyGamer 250 Mbps</span> ➔ <strong>350 Mbps</strong> (Gratis selama 3 Bulan)</li>
-            </ul>
-        </section>
-
-        <!-- Contact & QR Code Section -->
-        <section class="bg-gradient-to-r from-purple-700 to-indigo-700 text-white rounded-lg shadow-lg p-8 text-center">
-            <h2 class="text-2xl font-bold mb-4">Daftar Sekarang Juga!</h2>
-            <p class="mb-6">Scan QR Code di bawah ini atau klik tombol untuk langsung terhubung melalui WhatsApp.</p>
-            
-            <div class="flex justify-center mb-6">
-                <!-- QR Code otomatis generate menggunakan API -->
-                <div class="bg-white p-3 rounded-xl inline-block shadow-md">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://wa.me/628155078676" alt="QR Code WhatsApp 08155078676">
+          <div className="grid grid-cols-2 gap-x-12 gap-y-4">
+            {/* Left Column */}
+            <div className="flex flex-col gap-1">
+              <FormSection title="Data Terbit" />
+              <FormInput label="No Sistem:">
+                <input type="text" name="noSistem" value={formData.noSistem} readOnly className="border border-gray-400 px-1.5 py-0.5 bg-[#e0e0e0] shadow-inner w-3/4 outline-none text-gray-700" />
+              </FormInput>
+              <FormInput label="No. Cek/Giro:">
+                <input type="text" name="noCekGiro" value={formData.noCekGiro} onChange={handleInputChange} className="border border-gray-400 px-1.5 py-0.5 shadow-inner w-3/4 outline-none bg-white" />
+              </FormInput>
+              <FormInput label="Tgl Terbit:">
+                <div className="flex w-3/4 shadow-inner">
+                  <input type="date" name="tglTerbit" value={formData.tglTerbit} onChange={handleInputChange} className="border border-gray-400 border-r-0 px-1.5 py-0.5 w-full outline-none bg-white" />
                 </div>
+              </FormInput>
+              <FormInput label="Tgl Efektif:">
+                <div className="flex w-3/4 shadow-inner">
+                  <input type="date" name="tglEfektif" value={formData.tglEfektif} onChange={handleInputChange} className="border border-gray-400 border-r-0 px-1.5 py-0.5 w-full outline-none bg-white" />
+                </div>
+              </FormInput>
+              <FormInput label="Tipe:">
+                <select name="tipe" value={formData.tipe} onChange={handleInputChange} className="border border-gray-400 px-1 py-0.5 shadow-inner w-3/4 outline-none bg-white">
+                  <option value="Giro">Giro</option>
+                  <option value="Cek">Cek</option>
+                </select>
+              </FormInput>
+              <FormInput label="In/Out:">
+                <select name="inOut" value={formData.inOut} onChange={handleInputChange} className="border border-gray-400 px-1 py-0.5 shadow-inner w-3/4 outline-none bg-white">
+                  <option value="In">In</option>
+                  <option value="Out">Out</option>
+                </select>
+              </FormInput>
+
+              <div className="mt-2">
+                <FormSection title="Data Kliring" />
+                <FormInput label="Tgl Clear:">
+                  <input type="date" value={formData.tglClear} disabled className="border border-gray-300 px-1.5 py-0.5 bg-[#e0e0e0] text-gray-500 shadow-inner w-3/4" />
+                </FormInput>
+                <FormInput label="Kas Clear:">
+                  <input type="text" value={formData.kasClear} disabled className="border border-gray-300 px-1.5 py-0.5 bg-[#e0e0e0] text-gray-500 shadow-inner w-3/4" />
+                </FormInput>
+              </div>
             </div>
 
-            <p class="text-xl font-bold mb-6">0815-5078-676</p>
+            {/* Right Column */}
+            <div className="flex flex-col gap-1">
+              <FormSection title="Data Bank" />
+              <FormInput label="Bank Asal:">
+                <select name="bankAsal" value={formData.bankAsal} onChange={handleInputChange} className="border border-gray-400 px-1 py-0.5 shadow-inner w-3/4 outline-none bg-white">
+                  <option value="Kas BG">Kas BG</option>
+                  <option value="Bank Sahabat Sampoerna">Bank Sahabat Sampoerna</option>
+                </select>
+              </FormInput>
+              <FormInput label="Mata Uang:">
+                <select name="mataUang" value={formData.mataUang} onChange={handleInputChange} className="border border-gray-400 px-1 py-0.5 shadow-inner w-1/2 outline-none bg-white">
+                  <option value="Rupiah">Rupiah</option>
+                  <option value="USD">USD</option>
+                </select>
+              </FormInput>
+              <FormInput label="Jumlah:">
+                <input type="text" name="jumlah" value={formData.jumlah} onChange={handleInputChange} className="border border-gray-400 px-1.5 py-0.5 shadow-inner w-3/4 outline-none text-right bg-white" />
+              </FormInput>
+              <FormInput label="Cabang Bank:">
+                <input type="text" name="cabangBank" value={formData.cabangBank} onChange={handleInputChange} className="border border-gray-400 px-1.5 py-0.5 shadow-inner w-3/4 outline-none bg-white" />
+              </FormInput>
+            </div>
+          </div>
 
-            <a href="https://wa.me/628155078676" target="_blank" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-300 text-lg">
-                Hubungi via WhatsApp
-            </a>
-        </section>
+          {/* Bottom Section - Penerbit & Penerima */}
+          <div className="mt-1">
+            <FormSection title="Penerbit & Penerima" />
+            <div className="grid grid-cols-2 gap-x-12 mt-1">
+              <div className="flex flex-col gap-1">
+                <FormInput label="Penerbit:">
+                  <div className="flex items-center gap-1 w-full">
+                    <input type="text" name="penerbitKode" value={formData.penerbitKode} onChange={handleInputChange} className="border border-gray-400 px-1.5 py-0.5 shadow-inner w-20 outline-none bg-white" />
+                    <button className="p-0.5 hover:bg-gray-300 bg-gray-200 border border-gray-400 shadow-sm" title="Cari"><Search size={12} /></button>
+                    <button onClick={() => setFormData(p => ({...p, penerbitKode: '', penerbitNama: '', alamatPenerbit: ''}))} className="p-0.5 hover:bg-gray-300 bg-gray-200 border border-gray-400 shadow-sm" title="Hapus"><XCircle size={12} className="text-red-500" fill="white"/></button>
+                    <span className="ml-1 truncate">{formData.penerbitNama}</span>
+                  </div>
+                </FormInput>
+                <div className="grid grid-cols-[90px_1fr] items-start gap-2 mt-1">
+                  <label className="text-right pr-1 pt-1">Alamat Penerbit:</label>
+                  <textarea 
+                    name="alamatPenerbit"
+                    value={formData.alamatPenerbit}
+                    onChange={handleInputChange}
+                    className="border border-gray-400 p-1 shadow-inner w-full h-16 resize-none outline-none bg-white"
+                  />
+                </div>
+              </div>
+              
+              <div className="flex flex-col gap-1">
+                <div className="h-[22px]"></div> {/* Spacer */}
+                <div className="grid grid-cols-[90px_1fr] items-start gap-2 mt-1">
+                  <label className="text-right pr-1 pt-1">Alamat Penerima:</label>
+                  <div className="flex flex-col w-full gap-1">
+                    <textarea 
+                      name="alamatPenerima"
+                      value={formData.alamatPenerima}
+                      onChange={handleInputChange}
+                      className="border border-gray-400 p-1 shadow-inner w-full h-16 resize-none outline-none bg-white"
+                    />
+                    <label className="flex items-center gap-1 text-gray-400 mt-0.5">
+                      <input type="checkbox" checked={formData.isSwitchOver} readOnly className="w-3 h-3 grayscale opacity-50" /> Switch Over
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-    </main>
+        </div>
 
-    <!-- Footer -->
-    <footer class="text-center p-6 text-gray-500 mt-8">
-        <p>&copy; 2026 MyRepublic Sales Purwakarta. Syarat dan Ketentuan Berlaku.</p>
-    </footer>
+        {/* Cek/Giro Status Bar */}
+        <div className="border-t border-gray-400 bg-[#f0f0f0] flex text-[10px] text-black h-5">
+          <div className="border-r border-gray-400 px-2 w-24 bg-[#3b5998]"></div>
+          <div className="border-r border-gray-400 px-2 flex items-center shadow-[inset_1px_1px_2px_rgba(0,0,0,0.1)] w-1/2">Dibuat oleh: </div>
+          <div className="px-2 flex items-center shadow-[inset_1px_1px_2px_rgba(0,0,0,0.1)] w-1/2">Diperbarui oleh:</div>
+        </div>
 
-</body>
-</html>
+        {/* --- MODAL KLIRING --- */}
+        {isModalOpen && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center">
+            <div className="bg-[#f0f0f0] border border-gray-600 shadow-[2px_2px_15px_rgba(0,0,0,0.4)] w-[320px] flex flex-col">
+              {/* Modal Title Bar */}
+              <div className="bg-white px-2 py-1 flex justify-between items-center border-b border-gray-300 h-6">
+                <div className="flex items-center gap-1">
+                  <BeeIcon size={14} />
+                  <span className="text-gray-800 pt-0.5">Kliring Cek/Giro</span>
+                </div>
+                <button onClick={() => setIsModalOpen(false)} className="hover:text-red-500"><X size={14} /></button>
+              </div>
+              
+              {/* Modal Content */}
+              <div className="p-6 flex flex-col gap-3">
+                <div className="grid grid-cols-[70px_1fr] items-center gap-2">
+                  <label className="text-right pr-1">Tgl Clear:</label>
+                  <div className="flex shadow-inner">
+                    <input 
+                      type="date" 
+                      value={modalData.tglClear}
+                      onChange={(e) => setModalData({...modalData, tglClear: e.target.value})}
+                      className="border border-red-500 border-r-0 px-1.5 py-0.5 w-full outline-none bg-white" 
+                    />
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-[70px_1fr] items-center gap-2">
+                  <label className="text-right pr-1">Kas Clear:</label>
+                  <div className="border border-red-500 p-[1px] bg-white">
+                    <select 
+                      value={modalData.kasClear}
+                      onChange={(e) => setModalData({...modalData, kasClear: e.target.value})}
+                      className="w-full outline-none bg-white py-0.5 px-1"
+                    >
+                      <option value="Bank Sahabat Sampoerna">Bank Sahabat Sampoerna</option>
+                      <option value="Kas Kecil">Kas Kecil</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="bg-[#e4e4e4] border-t border-gray-400 p-2 flex justify-end gap-2">
+                <button 
+                  onClick={() => setIsModalOpen(false)}
+                  className="flex items-center gap-1 px-4 py-1 bg-gradient-to-b from-gray-100 to-gray-300 border border-gray-400 rounded hover:from-gray-200 hover:to-gray-400 shadow-sm"
+                >
+                  <X size={12} className="text-red-600 font-bold" /> Cancel
+                </button>
+                <div className="border border-red-500 p-[1px]">
+                  <button 
+                    onClick={handleModalOk}
+                    className="flex items-center gap-1 px-5 py-1 bg-gradient-to-b from-gray-100 to-gray-300 border border-gray-400 rounded hover:from-gray-200 hover:to-gray-400 shadow-sm"
+                  >
+                    <Check size={12} className="text-green-600 font-bold" /> OK
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+// --- HELPER COMPONENTS ---
+
+function ToolbarButton({ icon, label, onClick }) {
+  return (
+    <button onClick={onClick} className="flex items-center gap-1 px-2 py-1 rounded border border-transparent hover:border-gray-400 hover:bg-gray-300 transition-colors">
+      {icon} <span className="text-gray-800">{label}</span>
+    </button>
+  );
+}
+
+function FormSection({ title }) {
+  return (
+    <div className="flex items-center mb-1">
+      <span className="text-blue-700 mr-2 whitespace-nowrap">{title}</span>
+      <div className="flex-1 h-[1px] bg-gray-400 mt-1"></div>
+    </div>
+  );
+}
+
+function FormInput({ label, children }) {
+  return (
+    <div className="grid grid-cols-[90px_1fr] items-center gap-2">
+      <label className="text-right pr-1">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+
+```
 
